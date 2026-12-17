@@ -1,0 +1,147 @@
+﻿@model Ecomm_proj2.Models.Models.ViewModels.ProductVM
+
+@{
+    var title = Model.Product.Id != 0 ? "Edit Product" : "New Product";
+    var saveUpdate = Model.Product.Id != 0 ? "Update" : "Save";
+}
+
+<h2 class="border rounded text-secondary text-center p-3 m-3">@title</h2>
+
+<div class="row">
+    <div class="col-6">
+        <form method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            @if (Model.Product.Id != 0)
+            {
+                <input type="hidden" asp-for="Product.Id" />
+            }
+
+            <div class="row p-2 m-2">
+                <label asp-for="Product.Title"></label>
+                <input asp-for="Product.Title" class="form-control" />
+                <span asp-validation-for="Product.Title" class="text-danger"></span>
+            </div>
+
+                
+            <div class="row p-2 m-2">
+                <label asp-for="Product.Author"></label>
+                <input asp-for="Product.Author" class="form-control" />
+                <span asp-validation-for="Product.Author" class="text-danger"></span>
+            </div>
+
+
+            <div class="row p-2 m-2">
+                <label asp-for="Product.Description"></label>
+                <textarea asp-for="Product.Description" class="form-control"></textarea>
+                <span asp-validation-for="Product.Description" class="text-danger"></span>
+            </div>
+
+            
+            <div class="row p-2 m-2">
+                <label asp-for="Product.ISBN"></label>
+                <input asp-for="Product.ISBN" class="form-control" />
+                <span asp-validation-for="Product.ISBN" class="text-danger"></span>
+            </div>
+
+               
+            <div class="row p-2 m-2">
+                <label asp-for="Product.ListPrice"></label>
+                <input asp-for="Product.ListPrice" class="form-control" />
+                <span asp-validation-for="Product.ListPrice" class="text-danger"></span>
+            </div>
+
+            <div class="row p-2 m-2">
+                <label asp-for="Product.Price"></label>
+                <input asp-for="Product.Price" class="form-control" />
+                <span asp-validation-for="Product.Price" class="text-danger"></span>
+            </div>
+
+            <div class="row p-2 m-2">
+                <label asp-for="Product.Price50"></label>
+                <input asp-for="Product.Price50" class="form-control" />
+                <span asp-validation-for="Product.Price50" class="text-danger"></span>
+            </div>
+
+            <div class="row p-2 m-2">
+                <label asp-for="Product.Price100"></label>
+                <input asp-for="Product.Price100" class="form-control" />
+                <span asp-validation-for="Product.Price100" class="text-danger"></span>
+            </div>
+
+            <div class="row p-2 m-2">
+                <label asp-for="Product.ImageUrl"></label>
+                <input type="file" id="fileUpload" name="files" class="form-control" />
+                @* <span asp-validation-for="Product.ImageUrl" class="text-danger"></span> *@
+            </div>
+
+            <div class="row p-2 m-2">
+                <label asp-for="Product.CategoryId"></label>
+                <select asp-items="@Model.CategoryList"
+                        asp-for="Product.CategoryId" class="form-control">
+                    <option value="">Select Category</option>
+                </select>
+                <span asp-validation-for="Product.CategoryId"></span>
+            </div>
+
+            <div class="row p-2 m-2">
+                <label asp-for="Product.CoverTypeId"></label>
+                <select asp-items="@Model.CoverTypeList"
+                        asp-for="Product.CoverTypeId" class="form-control">
+                    <option value="">Select Cover Type</option>
+                </select>
+                <span asp-validation-for="Product.CoverTypeId"></span>
+            </div>
+
+            @if (Model.Product.Id != 0)
+            {
+                <partial name="_EditAndBackToListButtons" />
+            }
+            else
+            {
+                <div class="row">
+                    <div class="col">
+                        <button type="submit" class="btn btn-info form-control"
+                                onclick="return valData()">
+                            <i class="fa-solid fa-floppy-disk"></i> &nbsp; Save
+                        </button>
+                    </div>
+
+                    <div class="col">
+                        <a asp-action="Index" class="btn btn-success form-control">
+                            <i class="fa-solid fa-arrow-left"></i> &nbsp; Back To List
+                        </a>
+                    </div>
+                </div>
+            }
+        </form>
+    </div>
+    <div class="col-6">
+        @if (Model.Product.ImageUrl != null)
+        {
+            <img src="@Model.Product.ImageUrl" height="300px" width="300px" />
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="https://cdn.tiny.cloud/1/cggasev26bpbz8lc2yd617xzrqaiji21ctfcuo9sr0pgosgm/tinymce/8/tinymce.min.js" referrerpolicy="origin" crossorigin="anonymous"></script>
+    <script>
+        tinymce.init({
+            selector : "textarea",
+            plugin : "lists",
+            menubar : "file edit format"
+        });
+
+        function valData()
+        {
+            if(document.getElementById('fileUpload').value=="")
+            {
+                swal("Error", "Please Select Product Image!!!", "error");
+                return false;
+            }
+            return true;
+        }
+    </script>
+}

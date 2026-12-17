@@ -1,0 +1,89 @@
+﻿@model Ecomm_proj2.Models.Company
+
+@{
+    var title = Model.Id != 0 ? "Edit Company" : "New Company";
+}
+
+<h2 class="text-center text-secondary">@title</h2>
+
+<form method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    @if (Model.Id != 0)
+    {
+        <input type="hidden" asp-for="Id" />
+    }
+
+    <div class="row border p-4 m-4">
+        <div class="row mb-3 p-2 m-2">
+            <label asp-for="Name" class="col-4"></label>
+            <div class="col-8">
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="row mb-3 p-2 m-2">
+            <label asp-for="StreetAddress" class="col-4"></label>
+            <div class="col-8">
+                <input asp-for="StreetAddress" class="form-control" />
+                <span asp-validation-for="StreetAddress" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="row mb-3 p-2 m-2">
+            <label asp-for="City" class="col-4"></label>
+            <div class="col-8">
+                <input asp-for="City" class="form-control" />
+                <span asp-validation-for="City" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="row mb-3 p-2 m-2">
+            <label asp-for="State" class="col-4"></label>
+            <div class="col-8">
+                <input asp-for="State" class="form-control" />
+                <span asp-validation-for="State" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="row mb-3 p-2 m-2">
+            <label asp-for="PostalCode" class="col-4"></label>
+            <div class="col-8">
+                <input asp-for="PostalCode" class="form-control" />
+                <span asp-validation-for="PostalCode" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="row mb-3 p-2 m-2">
+            <label asp-for="PhoneNumber" class="col-4"></label>
+            <div class="col-8">
+                <input type="number" asp-for="PhoneNumber" class="form-control" />
+                <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="row mb-3 p-2 m-2">
+            <label asp-for="IsAuthorizedCompany" class="col-4"></label>
+            <div class="col-8">
+                <input type="checkbox" asp-for="IsAuthorizedCompany" />
+                <span asp-validation-for="IsAuthorizedCompany" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="col-8 offset-4">
+            @if (Model.Id != 0)
+            {
+                <partial name="_EditAndBackToListButtons" />
+            }
+            else
+            {
+                <partial name="_CreateAndBackToListButtons" />
+            }
+        </div>
+    </div>
+
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

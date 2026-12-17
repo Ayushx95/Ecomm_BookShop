@@ -1,0 +1,446 @@
+﻿@using Microsoft.Extensions.Options
+@model Ecomm_proj2.Models.Models.ShoppingCartVM
+@inject IOptions<Ecomm_proj2.Utility.StripeSettings> stripe
+@inject IOptions<Ecomm_proj2.Utility.Payment_Settings.PayPalSettings> payPal
+
+<form method="post" id="checkoutForm">
+    @Html.AntiForgeryToken()
+
+    @foreach (var item in Model.ListCart)
+    {
+        <input type="hidden" name="selectedIds" value="@item.Id" />
+    }
+
+    <br />
+    <div class="backgroundWhiteBorder">
+        <div class="container">
+            <div class="card">
+                <div class="card-header bg-dark text-light ml-0 row container">
+                    <div class="col-6">
+                        <i class="fa fa-shopping-cart"></i>
+                        &nbsp; Order Summary
+                    </div>
+                    <div class="col-6 text-right">
+                        <a asp-action="Index" class="btn btn-outline-info btn-sm">Back to Cart</a>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    <div class="container rounded p-2">
+                        <div class="row">
+                            <div class="col-6">
+                                <h4 class="text-info">Delivery Details:</h4>
+
+                                <div class="row my-2">
+                                    <div class="col-3"><label>Delivery Address</label></div>
+                                    <div class="col-9">
+                                        <select id="addressType" name="addressType" class="form-select">
+                                            <option value="saved" selected>Use Saved Address</option>
+                                            <option value="new">Enter New Address</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="row my-2">
+                                    <div class="col-3"><label>Name</label></div>
+                                    <div class="col-9">
+                                        <input asp-for="OrderHeader.Name" id="OrderHeader_Name" class="form-control" />
+                                    </div>
+                                </div>
+
+                                <div class="row my-2">
+                                    <div class="col-3"><label>Phone</label></div>
+                                    <div class="col-9">
+                                        <input asp-for="OrderHeader.PhoneNumber" id="OrderHeader_PhoneNumber" class="form-control" />
+                                    </div>
+                                </div>
+
+                                <div class="row my-2">
+                                    <div class="col-3"><label>Street Address</label></div>
+                                    <div class="col-9">
+                                        <input asp-for="OrderHeader.StreetAddress" id="OrderHeader_StreetAddress" class="form-control" />
+                                    </div>
+                                </div>
+
+                                <div class="row my-2">
+                                    <div class="col-3"><label>City</label></div>
+                                    <div class="col-9">
+                                        <input asp-for="OrderHeader.City" id="OrderHeader_City" class="form-control" />
+                                    </div>
+                                </div>
+
+                                <div class="row my-2">
+                                    <div class="col-3"><label>State</label></div>
+                                    <div class="col-9">
+                                        <input asp-for="OrderHeader.State" id="OrderHeader_State" class="form-control" />
+                                    </div>
+                                </div>
+
+                                <div class="row my-2">
+                                    <div class="col-3"><label>Postal Code</label></div>
+                                    <div class="col-9">
+                                        <input asp-for="OrderHeader.PostalCode" id="OrderHeader_PostalCode" class="form-control" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-12 col-lg-5 offset-lg-1">
+                                <h4 class="d-flex justify-content-between align-items-center mb-3">
+                                    <span class="text-info">Order Summary:</span>
+                                </h4>
+
+                                <ul class="list-group mb-3">
+                                    @foreach (var list in Model.ListCart)
+                                    {
+                                        <li class="list-group-item d-flex justify-content-between">
+                                            <div>
+                                                <h6 class="my-0">@list.Product.Title</h6>
+                                                <small class="text-muted">Quantity: @list.Count</small>
+                                            </div>
+                                            <span class="text-muted">$ @(list.Price * list.Count)</span>
+                                        </li>
+                                    }
+
+                                    <li class="list-group-item d-flex justify-content-between bg-light">
+                                        <small class="text-info">Total (USD)</small>
+                                        <strong class="text-info">$ @Model.OrderHeader.OrderTotal</strong>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-footer">
+                    <div class="row">
+                        <div class="col-12 col-md-8 pt-2">
+                            <p style="color:maroon; font-size:14px;">
+                                Estimate Arrival Date:
+                                @DateTime.Now.AddDays(7).ToShortDateString()
+                                -
+                                @DateTime.Now.AddDays(14).ToShortDateString()
+                            </p>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            @{
+                                var orderTotalAmount = Model.OrderHeader.OrderTotal * 100;
+                            }
+
+                            <script src="https://checkout.stripe.com/checkout.js"
+                                    class="stripe-button"
+                                    data-key="@stripe.Value.Publishablekey"
+                                    data-amount="@orderTotalAmount"
+                                    data-name="Book Shopping Project"
+                                    data-description="Get Book For Testing"
+                                    data-locale="auto"
+                                    data-label="Place Order"
+                                    data-allow-remember-me="false"
+                                    data-image="https://stripe.com/img/documentation/checkout/marketplace.png">
+                            </script>
+
+                            <script>
+                                    // Hide Stripe's automatically generated button.
+                                    // The custom green Place Order button below is used instead.
+                                    var stripeButton = document.getElementsByClassName("stripe-button-el");
+                                    if (stripeButton.length > 0) {
+                                    stripeButton[0].style.display = "none";
+                                    }
+                            </script>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Choose Payment Method</label>
+
+                                <div class="mb-3">
+                                    <button type="submit" value="Pay with Stripe"
+                                            class="btn btn-success form-control">
+                                        Pay with Stripe
+                                    </button>
+                                </div>
+
+                                <div class="mt-3">
+                                    <div id="paypal-button-container"></div>
+                                    <div id="paypal-message" class="text-danger small mt-2" role="alert"></div>
+                                </div>
+
+                                <div class="mt-3">
+                                    <button type="button" id="razorpay-button"
+                                            class="btn btn-primary form-control">
+                                        Pay with Razorpay (INR)
+                                    </button>
+                                    <small class="text-muted d-block mt-1">
+                                        Razorpay payments are processed in Indian Rupees (INR).
+                                    </small>
+                                    <div id="razorpay-message" class="text-danger small mt-2" role="alert"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+                                    @section Scripts {
+    <script src="~/js/cart.js"></script>
+
+    <script src="https://www.paypal.com/sdk/js?client-id=@(Uri.EscapeDataString(payPal.Value.ClientId ?? ""))&currency=USD&intent=capture&components=buttons"></script>
+
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const checkoutForm = document.getElementById("checkoutForm");
+            const csrfToken = checkoutForm.querySelector(
+                'input[name="__RequestVerificationToken"]').value;
+
+            // Shared form data for PayPal and Razorpay.
+            function getCheckoutFormData() {
+                const formData = new FormData(checkoutForm);
+
+                ["Name", "PhoneNumber", "StreetAddress", "City", "State", "PostalCode"]
+                    .forEach(function (field) {
+                        formData.append(
+                            "shoppingCartVM.OrderHeader." + field,
+                            formData.get("OrderHeader." + field) || ""
+                        );
+                    });
+
+                return formData;
+            }
+
+            // Saved/new delivery address.
+            const addressType = document.getElementById("addressType");
+
+            const fields = {
+                Name: document.getElementById("OrderHeader_Name"),
+                PhoneNumber: document.getElementById("OrderHeader_PhoneNumber"),
+                StreetAddress: document.getElementById("OrderHeader_StreetAddress"),
+                City: document.getElementById("OrderHeader_City"),
+                State: document.getElementById("OrderHeader_State"),
+                PostalCode: document.getElementById("OrderHeader_PostalCode")
+            };
+
+            const savedAddress = {
+                Name: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.OrderHeader.Name)),
+                PhoneNumber: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.OrderHeader.PhoneNumber)),
+                StreetAddress: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.OrderHeader.StreetAddress)),
+                City: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.OrderHeader.City)),
+                State: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.OrderHeader.State)),
+                PostalCode: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.OrderHeader.PostalCode))
+            };
+
+            function updateAddress() {
+                const useSaved = addressType.value === "saved";
+
+                Object.keys(fields).forEach(function (key) {
+                    fields[key].readOnly = useSaved;
+                    fields[key].value = useSaved ? (savedAddress[key] || "") : "";
+                });
+            }
+
+            addressType.addEventListener("change", updateAddress);
+            updateAddress();
+
+            // PayPal.
+            const paypalMessage = document.getElementById("paypal-message");
+            let paypalLocalOrderId = null;
+
+            if (window.paypal && window.paypal.Buttons) {
+                window.paypal.Buttons({
+                    fundingSource: window.paypal.FUNDING.PAYPAL,
+                    style: {
+                        layout: "vertical",
+                        color: "gold",
+                        shape: "rect",
+                        label: "paypal",
+                        height: 45
+                    },
+
+                    createOrder: async function () {
+                        paypalMessage.textContent = "";
+
+                        const response = await fetch(
+                            '@Url.Action("CreatePayPalOrderAction", "Cart", new { area = "Customer" })',
+                            {
+                                method: "POST",
+                                body: getCheckoutFormData()
+                            }
+                        );
+
+                        const result = await response.json();
+
+                        if (!response.ok) {
+                            throw new Error(result.message || "Unable to create PayPal order.");
+                        }
+
+                        paypalLocalOrderId = result.orderId;
+                        return result.id;
+                    },
+
+                    onApprove: async function (data) {
+                        paypalMessage.textContent = "Processing your PayPal payment...";
+
+                        const formData = new URLSearchParams();
+                        formData.append("paypalOrderId", data.orderID);
+                        formData.append("orderId", paypalLocalOrderId);
+                        formData.append("__RequestVerificationToken", csrfToken);
+
+                        const response = await fetch(
+                            '@Url.Action("CapturePayPalOrderAction", "Cart", new { area = "Customer" })',
+                            {
+                                method: "POST",
+                                headers: {
+                                    "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+                                },
+                                body: formData
+                            }
+                        );
+
+                        const result = await response.json();
+
+                        if (!response.ok || !result.success) {
+                            throw new Error(result.message || "PayPal payment could not be completed.");
+                        }
+
+                        window.location.href = result.redirectUrl;
+                    },
+
+                    onCancel: function () {
+                        paypalMessage.textContent =
+                            "You cancelled PayPal checkout. Your order has not been paid and your cart is unchanged.";
+                    },
+
+                    onError: function (error) {
+                        console.error("PayPal Checkout Error:", error);
+                        paypalMessage.textContent =
+                            error.message || "Something went wrong with PayPal. Please try again.";
+                    }
+                }).render("#paypal-button-container");
+            } else {
+                paypalMessage.textContent =
+                    "PayPal checkout could not be loaded. Please refresh the page.";
+            }
+                        // Razorpay.
+            const razorpayButton = document.getElementById("razorpay-button");
+            const razorpayMessage = document.getElementById("razorpay-message");
+
+            razorpayButton.addEventListener("click", async function () {
+                razorpayMessage.textContent = "";
+                razorpayButton.disabled = true;
+
+                try {
+                    const createResponse = await fetch(
+                        '@Url.Action("CreateRazorpayOrderAction", "Cart", new { area = "Customer" })',
+                        {
+                            method: "POST",
+                            body: getCheckoutFormData()
+                        }
+                    );
+
+                    const orderData = await createResponse.json();
+
+                    if (!createResponse.ok) {
+                        throw new Error(orderData.message || "Unable to create Razorpay order.");
+                    }
+
+                    const options = {
+                        key: orderData.keyId,
+                        amount: orderData.amount,
+                        currency: orderData.currency,
+                        name: "Book Shopping Project",
+                        description: "Order payment",
+                        order_id: orderData.razorpayOrderId,
+
+                        prefill: {
+                            name: orderData.name || "",
+                            email: orderData.email || "",
+                            contact: orderData.contact || ""
+                        },
+
+                        theme: {
+                            color: "#3399cc"
+                        },
+
+                        handler: async function (paymentResponse) {
+                            razorpayMessage.textContent = "Verifying your Razorpay payment...";
+
+                            try {
+                                const verificationData = new URLSearchParams();
+
+                                verificationData.append("orderId", orderData.localOrderId);
+                                verificationData.append(
+                                    "razorpay_order_id",
+                                    paymentResponse.razorpay_order_id
+                                );
+                                verificationData.append(
+                                    "razorpay_payment_id",
+                                    paymentResponse.razorpay_payment_id
+                                );
+                                verificationData.append(
+                                    "razorpay_signature",
+                                    paymentResponse.razorpay_signature
+                                );
+                                verificationData.append("__RequestVerificationToken", csrfToken);
+
+                                const verifyResponse = await fetch(
+                                    '@Url.Action("VerifyRazorpayPayment", "Cart", new { area = "Customer" })',
+                                    {
+                                        method: "POST",
+                                        headers: {
+                                            "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+                                        },
+                                        body: verificationData
+                                    }
+                                );
+
+                                const result = await verifyResponse.json();
+
+                                if (!verifyResponse.ok || !result.success) {
+                                    throw new Error(result.message || "Razorpay payment verification failed.");
+                                }
+
+                                window.location.href = result.redirectUrl;
+                            } catch (error) {
+                                console.error("Razorpay verification error:", error);
+
+                                razorpayMessage.textContent = error.message ||
+                                    "Payment verification failed. Please contact support before trying again.";
+
+                                razorpayButton.disabled = false;
+                            }
+                        },
+
+                        modal: {
+                            ondismiss: function () {
+                                razorpayMessage.textContent =
+                                    "Razorpay checkout was closed. Your cart has not been cleared.";
+
+                                razorpayButton.disabled = false;
+                            }
+                        }
+                    };
+
+                    const razorpay = new Razorpay(options);
+
+                    razorpay.on("payment.failed", function (response) {
+                        razorpayMessage.textContent =
+                            response.error?.description || "Payment failed. Please try again.";
+
+                        razorpayButton.disabled = false;
+                    });
+
+                    razorpay.open();
+                } catch (error) {
+                    console.error("Razorpay Checkout Error:", error);
+
+                    razorpayMessage.textContent =
+                        error.message || "Unable to start Razorpay checkout. Please try again.";
+
+                    razorpayButton.disabled = false;
+                }
+            });
+        });
+    </script>
+}

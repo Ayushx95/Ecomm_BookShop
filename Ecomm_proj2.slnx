@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Ecomm_proj2.DataAccess/Ecomm_proj2.DataAccess.csproj" />
+  <Project Path="Ecomm_proj2.Models/Ecomm_proj2.Models.csproj" />
+  <Project Path="Ecomm_proj2.Utility/Ecomm_proj2.Utility.csproj" />
+  <Project Path="Ecomm_proj2/Ecomm_proj2.csproj" />
+</Solution>

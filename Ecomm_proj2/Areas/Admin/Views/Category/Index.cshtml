@@ -1,0 +1,29 @@
+﻿<div class="row border rounded p-2 m-2">
+    <div class="col-9">
+        <h2 class="text-secondary">Category List</h2>
+    </div>
+
+    <div class="col-3">
+        <a asp-action="Upsert" class="btn btn-primary form-control">
+            <i class="fas fa-plus edit"></i> &nbsp; Add New Category
+        </a>
+    </div>
+</div>
+
+<div class="border rounded p-4 m-4">
+    <table id="tblData" class="table table-bordered table-hover table-striped table-active">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+    </table>
+</div>
+
+@section Scripts {
+<script src="~/js/category.js"></script>
+}
+
+
+

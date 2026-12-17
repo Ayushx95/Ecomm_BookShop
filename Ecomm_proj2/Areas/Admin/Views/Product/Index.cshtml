@@ -1,0 +1,32 @@
+﻿<div class="row border p-2 m-2">
+    <div class="col-9">
+        <h2 class="text-secondary">
+            Product List
+        </h2>
+    </div>
+
+    <div class="col-3">
+        <a asp-action="Upsert" class="btn btn-primary form-control">
+            <i class="fas fa-plus edit"></i> &nbsp; Add New Product
+        </a>
+    </div>
+</div>
+
+<div class="row border p-4 m-4">
+    <table id="tblData" class="table table-bordered table-hover table-striped table-active">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Description</th>
+                <th>Author</th>
+                <th>ISBN</th>
+                <th>Price</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+    </table>
+</div>
+
+@section Scripts {
+    <script src="~/js/product.js"></script>
+}

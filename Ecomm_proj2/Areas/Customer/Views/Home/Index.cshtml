@@ -1,0 +1,97 @@
+﻿@model IEnumerable<Ecomm_proj2.Models.Product>
+
+<div class="container">
+
+    <!-- Custom Search Controls -->
+    <div id="customControlsContainer" class="d-flex justify-content-end align-items-center gap-2 ms-auto">
+
+        @* <button type="button" id="btnMostSelling"
+                class="btn btn-outline-danger" style="display:none;">
+            Most Selling
+        </button> *@
+
+        <div class="input-group" style="width: 340px;">
+            <select id="searchScope" class="form-select" style="max-width: 120px;">
+                <option value="all" selected>All</option>
+                <option value="0">Title</option>
+                <option value="1">Author</option>
+            </select>
+
+            <input type="search" id="combinedSearchInput"
+                   class="form-control" placeholder="Search products..." />
+        </div>
+    </div>
+
+    <!-- Hidden Table: DataTable Data Source -->
+    <table id="tblData" class="table" style="display:none;">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Author</th>
+                <th>ListPrice</th>
+                <th>SoldCount</th>
+                <th>Price</th>
+            </tr>
+        </thead>
+    </table>
+
+</div>
+
+<!-- Existing Product Cards -->
+<div class="row">
+    @foreach (var product in Model)
+    {
+        @* <div class="col-lg-3 col-md-6"> *@
+            <div class="col-lg-3 col-md-6 product-card" data-product-id="@product.Id">
+            <div class="row p-2">
+                <div class="col-12 p-1" style="border:1px solid #008cba; border-radius: 5px;">
+                    <div class="card" style="border:0px;">
+                        <img src="@product.ImageUrl" class="card-img-top rounded" />
+
+                        <div class="pl-1">
+                            <p class="card-title h5">
+                                <b style="color:#2c3e50">@product.Title</b>
+                            </p>
+
+                            <p class="card-title text-primary">
+                                by <b>@product.Author</b>
+                            </p>
+                        </div>
+
+                        <div style="padding-left:5px;">
+                            <p>
+                                List Price:
+                                <strike>
+                                    <b>$@product.ListPrice.ToString("0.00")</b>
+                                </strike>
+                            </p>
+                        </div>
+
+                        <div style="padding-left:5px;">
+                            <p style="color:maroon">
+                                As low as:
+                                <b>$@product.Price100.ToString("0.00")</b>
+                            </p>
+                        </div>
+
+                        <div style="padding-left:5px;">
+                            <p>
+                                Sold Count: <b class="sold-count" data-product-id="@product.Id">0</b>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <a asp-action="Details" class="btn btn-primary form-control"
+                           asp-route-id="@product.Id">Details</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+
+@section Scripts {
+    <script src="~/js/home.js"></script>
+}

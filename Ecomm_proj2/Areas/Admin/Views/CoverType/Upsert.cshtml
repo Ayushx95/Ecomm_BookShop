@@ -1,0 +1,60 @@
+﻿@model Ecomm_proj2.Models.CoverType
+
+@{
+    var title = Model.Id != 0 ? "Edit CoverType" : "Add CoverType";
+    // var saveUpdate = Model.Id != 0 ? "update" : "save";
+}
+
+<div class="row p-2 m-2">
+    <h2 class="text-secondary text-center">
+        @title
+    </h2>
+</div>
+<form method="post">
+    
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    @if (Model.Id != 0)
+        {
+            <input type="hidden" asp-for="Id"/>
+        }
+    <div class="row border rounded p-2 m-2">
+        <div class="row p-2 m-2">
+            <label class="col-4" asp-for="Name"></label>
+            <div class="col-8">
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+        </div>
+                
+        @* <div class="row p-2 m-2">
+            <div class="col-4 offset-4">
+                <button type="submit" class="btn btn-info form-control">
+                    @saveUpdate
+                </button>
+            </div>
+            <div class="col-4">
+                <a asp-action="Index" class="btn btn-success form-control">
+                    Back To List
+                </a>
+            </div>
+        </div> *@
+
+        <div class="row">
+            <div class="col-8 offset-4">
+                @if (Model.Id != 0)
+                {
+                    <partial name="_EditAndBackToListButtons" />
+                }
+                else
+                {
+                    <partial name="_CreateAndBackToListButtons" />
+                }
+            </div>
+        </div>
+        </div>
+</form>
+
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

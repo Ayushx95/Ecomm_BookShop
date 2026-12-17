@@ -1,0 +1,7 @@
+SHARING / SETUP NOTES
+
+This archive has been cleaned for sharing. Generated Visual Studio/build folders (.vs, bin, obj) and local user/cache files were excluded.
+
+All payment, OAuth, and database credentials were replaced with placeholders. Before running the project, provide your own values using .NET User Secrets or environment variables (recommended), or fill the placeholders in appsettings.json locally. Do not commit real secrets to source control.
+
+The Facebook and Google authentication registrations in Program.cs now read their values from configuration.
