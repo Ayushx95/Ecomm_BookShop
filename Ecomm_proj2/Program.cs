@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.EntityFrameworkCore;
 using Stripe;
+using Microsoft.AspNetCore.HttpOverrides;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -70,8 +71,15 @@ builder.Services.Configure<RazorpaySettings>(
 
 builder.Services.Configure<PayPalSettings>(
     builder.Configuration.GetSection("PayPal"));
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders =
+        ForwardedHeaders.XForwardedFor |
+        ForwardedHeaders.XForwardedProto;
+});
 
 var app = builder.Build();
+app.UseForwardedHeaders();
 using (var scope = app.Services.CreateScope())
 {
     var roleManager = scope.ServiceProvider
