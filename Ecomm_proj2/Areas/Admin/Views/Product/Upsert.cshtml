@@ -9,7 +9,12 @@
 
 <div class="row">
     <div class="col-6">
-        <form method="post" enctype="multipart/form-data">
+        <form asp-area="Admin"
+              asp-controller="Product"
+              asp-action="Upsert"
+              asp-antiforgery="true"
+              method="post"
+              enctype="multipart/form-data">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
             @if (Model.Product.Id != 0)
@@ -71,8 +76,13 @@
 
             <div class="row p-2 m-2">
                 <label asp-for="Product.ImageUrl"></label>
-                <input type="file" id="fileUpload" name="files" class="form-control" />
-                @* <span asp-validation-for="Product.ImageUrl" class="text-danger"></span> *@
+                <input type="file"
+                       id="fileUpload"
+                       name="files"
+                       accept=".jpg,.jpeg,.png,.webp"
+                       class="form-control" />
+                <span asp-validation-for="Product.ImageUrl"
+                      class="text-danger"></span>
             </div>
 
             <div class="row p-2 m-2">
@@ -129,15 +139,13 @@
     <script src="https://cdn.tiny.cloud/1/cggasev26bpbz8lc2yd617xzrqaiji21ctfcuo9sr0pgosgm/tinymce/8/tinymce.min.js" referrerpolicy="origin" crossorigin="anonymous"></script>
     <script>
         tinymce.init({
-            selector : "textarea",
-            plugin : "lists",
-            menubar : "file edit format"
+            selector: "textarea",
+            plugins: "lists",
+            menubar: "file edit format"
         });
 
-        function valData()
-        {
-            if(document.getElementById('fileUpload').value=="")
-            {
+        function valData() {
+            if (document.getElementById('fileUpload').value == "") {
                 swal("Error", "Please Select Product Image!!!", "error");
                 return false;
             }
